@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks: kitchen sink for critique</title>
+<style>
+  :root { font-family: system-ui, "Segoe UI", sans-serif; }
+  body { margin: 0; background: #0e0e10; color: #e4e4e7; padding: 32px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 48px 0 12px; color: #a1a1aa; text-transform: uppercase; letter-spacing: .08em; }
+  p.note { color: #a1a1aa; margin: 0 0 16px; font-size: 14px; max-width: 900px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #27272a; color: #e4e4e7; margin-bottom: 8px; }
+  .tag.pick { background: #8ab4f8; color: #18181b; }
+  .label { font-size: 13px; color: #a1a1aa; margin-top: 8px; }
+
+  /* ---------- theme tokens ---------- */
+  .dark  { --base:#1c1c1f; --side:#252528; --card:#2a2a2e; --hover:#323236; --line:#36363b; --text:#f4f4f5; --muted:#a1a1aa; --accent:#8ab4f8; --on:#18181b; }
+  .light { --base:#fafafa; --side:#f1f1f3; --card:#ffffff; --hover:#f4f4f6; --line:#e4e4e7; --text:#18181b; --muted:#5f5f68; --accent:#2563eb; --on:#ffffff; }
+
+  .win { background: var(--base); color: var(--text); border-radius: 12px; overflow: hidden; display: flex; height: 520px; border: 1px solid #000; font-size: 16px; }
+  .side { width: 224px; background: var(--side); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; }
+  .sect { font-size: 12px; color: var(--muted); padding: 8px 12px 4px; letter-spacing: .04em; }
+  .li { height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: 8px; color: var(--text); }
+  .li svg { flex: none; }
+  .li.sel { background: var(--card); color: var(--accent); font-weight: 600; }
+  .li:not(.sel):hover { background: var(--hover); }
+  .side .grow { flex: 1; }
+  .quiet { color: var(--muted); }
+  .main { flex: 1; padding: 32px 40px 16px; display: flex; flex-direction: column; min-width: 0; }
+  .col { max-width: 720px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .h { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+  .seg { display: inline-flex; background: var(--side); border-radius: 10px; padding: 4px; gap: 4px; font-size: 12px; }
+  .light .seg { background: #ebebee; }
+  .seg span { padding: 6px 12px; border-radius: 6px; color: var(--muted); }
+  .seg span.on { background: var(--card); color: var(--accent); font-weight: 600; }
+  .light .seg span.on { background: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 16px; box-sizing: border-box; }
+  .card:hover { background: var(--hover); }
+  .card .t { flex: 1; }
+  .card .acts { display: flex; gap: 4px; opacity: 0; color: var(--muted); font-size: 12px; align-items: center; }
+  .card:hover .acts, .card.hov .acts { opacity: 1; }
+  .acts .b { padding: 4px 8px; border-radius: 6px; }
+  .acts .b:hover { background: var(--side); color: var(--text); }
+  .tasks { display: flex; flex-direction: column; gap: 8px; }
+  .ring { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); box-sizing: border-box; flex: none; display: grid; place-items: center; }
+  .ring.done { background: var(--accent); border-color: var(--accent); }
+  .done-t { color: var(--muted); text-decoration: line-through; }
+  .add { color: var(--muted); }
+  .add .plus { color: var(--accent); }
+  .focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .foot { display: flex; align-items: center; gap: 16px; padding-top: 16px; font-size: 12px; color: var(--muted); }
+  .foot .sp { flex: 1; }
+  .board { display: flex; gap: 12px; flex: 1; align-items: flex-start; }
+  .lane { flex: 1; background: var(--side); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .light .lane { background: #f1f1f3; }
+  .lane .hd { font-size: 12px; color: var(--muted); padding: 8px 8px 4px; font-weight: 600; letter-spacing: .04em; }
+  .lane .c { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-size: 16px; }
+  .ghost { width: 120px; flex: none; height: 40px; border-radius: 12px; border: 1px dashed var(--line); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .chev { color: var(--muted); width: 20px; display: grid; place-items: center; flex: none; }
+  .swatch { display: flex; gap: 8px; align-items: center; }
+  .sw { width: 32px; height: 32px; border-radius: 8px; }
+  .panel { padding: 16px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<h1>Tasks: kitchen sink</h1>
+<p class="note">The look takes the reference's layout and calm, keeps its features out, and fits the specs' look rules: one accent colour, 3 text sizes, flat surfaces, a 4px grid, and light and dark. <b>Blue tags marked PICK</b> are what I'm building. Critique by letter, for example "B2 instead of B1" or "kill the hairlines".</p>
+
+<h2>1. My task list: dark and light (PICK)</h2>
+<div class="pair">
+  <div class="win dark" id="list-dark"></div>
+  <div class="win light" id="list-light"></div>
+</div>
+
+<h2>2. Board: dark and light (PICK)</h2>
+<div class="pair">
+  <div class="win dark" id="board-dark"></div>
+  <div class="win light" id="board-light"></div>
+</div>
+
+<h2>A. Accent colour (one only, per the spec)</h2>
+<div class="grid">
+  <div class="dark panel" style="background:var(--base)"><span class="tag pick">A1 PICK</span><div class="swatch"><div class="sw" style="background:#8ab4f8"></div><div class="sw" style="background:#2563eb"></div> Soft blue, as in the reference's Add Task</div></div>
+  <div class="dark panel" style="background:var(--base)"><span class="tag">A2</span><div class="swatch"><div class="sw" style="background:#b4a0ff"></div><div class="sw" style="background:#6d4aff"></div> Violet, more personality</div></div>
+  <div class="dark panel" style="background:var(--base)"><span class="tag">A3</span><div class="swatch"><div class="sw" style="background:#5eead4"></div><div class="sw" style="background:#0f766e"></div> Teal, calm and fresh</div></div>
+  <div class="dark panel" style="background:var(--base)"><span class="tag">A4</span><div class="swatch"><div class="sw" style="background:#fdba74"></div><div class="sw" style="background:#c2410c"></div> Warm orange, as in the reference's stars</div></div>
+</div>
+
+<h2>B. Task row</h2>
+<div class="grid dark">
+  <div class="panel" style="background:var(--base)"><span class="tag pick">B1 PICK</span>
+    <div class="tasks"><div class="card"><div class="ring"></div><div class="t">Water the plants</div></div><div class="card"><div class="ring done"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="var(--on)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="t done-t">Post the letter</div></div></div>
+    <div class="label">Separate 48px cards, 8px apart, as in the reference</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">B2</span>
+    <div style="background:var(--card);border-radius:12px;border:1px solid var(--line)"><div class="card" style="border:0;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;background:none"><div class="ring"></div><div class="t">Water the plants</div></div><div class="card" style="border:0;background:none"><div class="ring"></div><div class="t">Post the letter</div></div></div>
+    <div class="label">One grouped card with hairline dividers: denser, like iOS lists</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">B3</span>
+    <div class="tasks" style="gap:0"><div class="card" style="background:none;border:0;min-height:40px;border-bottom:1px solid var(--line);border-radius:0"><div class="ring"></div><div class="t">Water the plants</div></div><div class="card" style="background:none;border:0;min-height:40px;border-radius:0"><div class="ring"></div><div class="t">Post the letter</div></div></div>
+    <div class="label">No surface, just rows and dividers: the most minimal</div></div>
+</div>
+
+<h2>C. Complete control</h2>
+<div class="grid dark">
+  <div class="panel" style="background:var(--base)"><span class="tag pick">C1 PICK</span><div class="swatch"><div class="ring"></div><div class="ring done"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="var(--on)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div> 20px circle that fills with the accent when completed</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">C2</span><div class="swatch"><div class="ring" style="border-radius:6px"></div><div class="ring done" style="border-radius:6px"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="var(--on)" stroke-width="2.5" fill="none"/></svg></div> Rounded square</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">C3</span><div class="swatch"><div class="ring"></div><div class="ring" style="border-color:var(--muted)"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="var(--muted)" stroke-width="2.5" fill="none"/></svg></div> Grey tick when completed (no accent; quieter)</div></div>
+</div>
+
+<h2>D. Selected list in the lists column</h2>
+<div class="grid dark">
+  <div class="panel" style="background:var(--side)"><span class="tag pick">D1 PICK</span><div class="li sel">Personal</div><div class="li">Work</div><div class="label">Raised pill with accent text, as in the reference's My Day</div></div>
+  <div class="panel" style="background:var(--side)"><span class="tag">D2</span><div class="li" style="box-shadow:inset 3px 0 0 var(--accent);border-radius:0 8px 8px 0;background:var(--card)">Personal</div><div class="li">Work</div><div class="label">Accent bar on the left</div></div>
+  <div class="panel" style="background:var(--side)"><span class="tag">D3</span><div class="li" style="background:var(--accent);color:var(--on);font-weight:600">Personal</div><div class="li">Work</div><div class="label">Solid accent fill (what's there now, louder)</div></div>
+</div>
+
+<h2>E. Filters and the List or Board switch</h2>
+<div class="grid dark">
+  <div class="panel" style="background:var(--base)"><span class="tag pick">E1 PICK</span><div class="seg"><span class="on">All</span><span>Active</span><span>Completed</span></div><div class="label">Segmented track, selected one raised with accent text</div></div>
+  <div class="panel" style="background:var(--base);font-size:12px"><span class="tag">E2</span><div style="display:flex;gap:16px;color:var(--muted)"><span style="color:var(--accent);border-bottom:2px solid var(--accent);padding-bottom:4px">All</span><span>Active</span><span>Completed</span></div><div class="label">Underline tabs</div></div>
+  <div class="panel" style="background:var(--base);font-size:12px"><span class="tag">E3</span><div style="display:flex;gap:8px"><span style="border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:4px 12px">All</span><span style="border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px">Active</span><span style="border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px">Completed</span></div><div class="label">Outlined chips</div></div>
+</div>
+
+<h2>F. Add field</h2>
+<div class="grid dark">
+  <div class="panel" style="background:var(--base)"><span class="tag pick">F1 PICK</span><div class="card add focus"><div class="chev"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div class="t">Add a task</div></div><div class="label">Same shape as a task, so it reads as "the next one". Complete-all sits where the circles are.</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">F2</span><div class="card add" style="background:none;border:1px dashed var(--line)"><div class="chev plus">+</div><div class="t">Add a task</div></div><div class="label">Ghost card with an accent +</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">F3</span><div style="border-bottom:2px solid var(--accent);padding:12px 4px;color:var(--muted)">Add a task</div><div class="label">Underlined field, no box</div></div>
+</div>
+
+<h2>G. Tone of the lists column</h2>
+<div class="grid">
+  <div class="dark"><span class="tag pick">G1 PICK</span><div style="display:flex;height:80px;border-radius:12px;overflow:hidden"><div style="width:35%;background:var(--side)"></div><div style="flex:1;background:var(--base)"></div></div><div class="label">Column lighter than the main area (dark), darker (light), as in the reference</div></div>
+  <div class="dark"><span class="tag">G2</span><div style="display:flex;height:80px;border-radius:12px;overflow:hidden"><div style="width:35%;background:var(--base);border-right:1px solid var(--line)"></div><div style="flex:1;background:var(--base)"></div></div><div class="label">Same tone, hairline between</div></div>
+  <div class="dark"><span class="tag">G3</span><div style="display:flex;height:80px;border-radius:12px;overflow:hidden"><div style="width:35%;background:#141416"></div><div style="flex:1;background:var(--base)"></div></div><div class="label">Darker column, the main area floats</div></div>
+</div>
+
+<h2>H. Corner radius</h2>
+<div class="grid dark">
+  <div class="panel" style="background:var(--base)"><span class="tag">H1</span><div class="card" style="border-radius:8px">8px: crisper</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag pick">H2 PICK</span><div class="card">12px: soft, as in the reference</div></div>
+  <div class="panel" style="background:var(--base)"><span class="tag">H3</span><div class="card" style="border-radius:16px">16px: bubbly</div></div>
+</div>
+
+<script>
+const hash = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 2L4.5 14M11.5 2L10 14M2.5 5.5h12M1.5 10.5h12" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+const tick = '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8l3.5 3.5L13 5" stroke="var(--on)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const side = (sel) => `<div class="side"><div class="sect">Lists</div>${['Personal','Work','Groceries','Side project'].map(n=>`<div class="li ${n===sel?'sel':''}">${hash}${n}</div>`).join('')}<div class="grow"></div><div class="li quiet">+&nbsp;&nbsp;Add a list</div></div>`;
+const head = (board) => `<div class="head"><div class="h">Personal</div><div class="seg"><span class="${board?'':'on'}">List</span><span class="${board?'on':''}">Board</span></div></div>`;
+const list = `${side('Personal')}<div class="main"><div class="col">${head(false)}
+  <div class="tasks">
+   <div class="card add"><div class="chev"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div class="t">Add a task</div></div>
+   <div style="height:8px"></div>
+   <div class="card"><div class="ring"></div><div class="t">Water the plants</div></div>
+   <div class="card hov"><div class="ring"></div><div class="t">Book the dentist for the kids before half term, and ask about the Tuesday slot</div><div class="acts"><span class="b">Move</span><span class="b">✕</span></div></div>
+   <div class="card"><div class="ring"></div><div class="t">Renew the car insurance</div></div>
+   <div class="card"><div class="ring done">${tick}</div><div class="t done-t">Post the letter</div></div>
+  </div>
+  <div style="flex:1"></div>
+  <div class="foot"><span>3 items left</span><div class="seg"><span class="on">All</span><span>Active</span><span>Completed</span></div><span class="sp"></span><span>Clear completed</span></div>
+ </div></div>`;
+const strip = `<div class="side" style="width:56px;padding:16px 8px;align-items:center">${['P','W','G','S'].map((n,i)=>`<div class="li ${i===0?'sel':''}" style="width:40px;justify-content:center;padding:0">${n}</div>`).join('')}<div class="grow"></div><div class="li quiet" style="width:40px;justify-content:center;padding:0">+</div></div>`;
+const board = `${strip}<div class="main" style="padding-left:24px;padding-right:24px"><div class="col" style="max-width:none">${head(true)}
+  <div class="tasks" style="margin-bottom:16px"><div class="card add"><div class="chev"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div><div class="t">Add a task</div></div></div>
+  <div class="board">
+   <div class="lane"><div class="hd">Inbox</div><div class="c">Water the plants</div><div class="c">Renew the car insurance</div></div>
+   <div class="lane"><div class="hd">In progress</div><div class="c">Book the dentist</div></div>
+   <div class="lane"><div class="hd">Done</div><div class="c done-t">Post the letter</div></div>
+   <div class="ghost">+ Add a status</div>
+  </div></div></div>`;
+for (const id of ['list-dark','list-light']) document.getElementById(id).innerHTML = list;
+for (const id of ['board-dark','board-light']) document.getElementById(id).innerHTML = board;
+</script>
+</body>
+</html>

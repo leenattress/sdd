@@ -1,0 +1,163 @@
+# Ubiquitous language: the DDD domain model the feature files share.
+# Only words of the domain itself. Test environments, quality targets, everyday
+# phrases and rules stay in the feature files. See research/UBIQUITOUS_LANGUAGE.md.
+#
+# term:    the exact spelling used in the specs, e.g. 'To Do'. Quote it if needed.
+# kind:    a DDD building block: aggregate, entity, value object, specification,
+#          command, domain event, domain service or read model.
+# status:  proposed = coined by the AI, not yet confirmed by a person.
+
+terms:
+
+  # tasks
+
+  - term: list
+    context: tasks
+    kind: aggregate
+    definition: A named collection of tasks, in my chosen order.
+    has: [name, task]
+    avoid:
+      - { word: project, reason: Suggests more than a named collection of tasks. }
+      - { word: workspace, reason: Suggests more than a named collection of tasks. }
+
+  - term: name
+    context: tasks
+    kind: value object
+    definition: What a list or status is called.
+    avoid:
+      - { word: title, reason: 'What a task says, not what a list or status is called.' }
+    status: proposed
+
+  - term: task
+    context: tasks
+    kind: entity
+    definition: One thing I need to do.
+    belongs_to: exactly one list
+    has: [title, status]
+    avoid:
+      - { word: todo, reason: 'Synonym of task. Allowed only in the product name, "Todo app".' }
+      - { word: 'To Do', reason: Spelling variant of todo. }
+      - { word: item, reason: 'Synonym of task. Allowed only in the remaining count, "N items left".' }
+
+  - term: my task list
+    context: tasks
+    kind: read model
+    definition: The list I am currently viewing.
+
+  - term: title
+    context: tasks
+    kind: value object
+    definition: What a task says.
+
+  - term: status
+    context: tasks
+    kind: entity
+    definition: A stage of my workflow.
+    instances: [Inbox, In progress, Done]
+    avoid:
+      - { word: stage, reason: Synonym of status. }
+
+  - term: state
+    context: tasks
+    kind: value object
+    definition: Whether a task is active or completed. Not the same as its status.
+    instances: [active, completed]
+
+  - term: filter
+    context: tasks
+    kind: value object
+    definition: Which tasks my list shows.
+    instances: [All, Active, Completed]
+
+  - term: board
+    context: tasks
+    kind: read model
+    definition: One list shown as a column per status, with a card per task.
+    avoid:
+      - { word: kanban, reason: 'The style of the board, not the thing.' }
+
+  - term: column
+    context: tasks
+    kind: value object
+    definition: How one status is shown on the board. Not the status itself.
+
+  - term: card
+    context: tasks
+    kind: value object
+    definition: How one task is shown on the board, in the column for its status.
+
+  - term: active
+    context: tasks
+    kind: specification
+    definition: A task in any status other than Done.
+
+  - term: completed
+    context: tasks
+    kind: specification
+    definition: A task in Done.
+
+  - term: remaining count
+    context: tasks
+    kind: read model
+    definition: How many active tasks my list has, shown as "N item(s) left".
+
+  - term: add
+    context: tasks
+    kind: command
+    definition: Put a new task, list or status into the app.
+    avoid:
+      - { word: create, reason: Synonym of add. }
+
+  - term: change
+    context: tasks
+    kind: command
+    definition: Replace a task's title or status, or a list's name.
+    avoid:
+      - { word: edit, reason: Synonym of change. }
+      - { word: rename, reason: Synonym of change. }
+    status: proposed
+
+  - term: complete
+    context: tasks
+    kind: command
+    definition: Make a task completed.
+    avoid:
+      - { word: tick off, reason: 'A UI gesture, not the command.' }
+      - { word: check, reason: 'A UI control, not the command.' }
+
+  - term: reopen
+    context: tasks
+    kind: command
+    definition: Make a completed task active again.
+
+  - term: move
+    context: tasks
+    kind: command
+    definition: Put a task in another list or position, or a status in another position.
+    avoid:
+      - { word: drag, reason: 'A UI gesture, not the command.' }
+
+  - term: delete
+    context: tasks
+    kind: command
+    definition: Get rid of a task, or a list and every task in it, for good.
+    status: proposed
+    avoid:
+      - { word: remove, reason: Synonym of delete. }
+
+  - term: clear completed
+    context: tasks
+    kind: command
+    definition: Delete every completed task in a list at once.
+
+  - term: filter by
+    context: tasks
+    kind: command
+    definition: Choose which tasks my list shows.
+
+  # offline
+
+  - term: update
+    context: offline
+    kind: domain event
+    definition: Something I did that alters my tasks, lists or statuses.

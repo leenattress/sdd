@@ -1,0 +1,347 @@
+# Design: the imperatives for how the app is presented. See .agents/skills/design-ux/SKILL.md.
+# The feature files say what the app does. This file only says how it is presented.
+# It never adds behaviour, and if it disagrees with a scenario, the scenario wins.
+# Written by the design-ux skill and the editor. Edit it in the editor, or keep to this layout.
+#
+# look:      what the look Rules leave open. must: the imperatives for that area.
+# screens:   one per screen or panel. layout: where things sit, in order. controls: what each
+#            thing shows and when controls appear. because: the job, volume or Rule behind it.
+# flows:     one per action. feature: the file under specs/ it serves. screen: where it starts.
+#            steps: one interaction each, ending with what I see. keys: the keyboard route,
+#            if it differs.
+# rejected:  options considered and why they lost, so they aren't tried again.
+# status:    proposed = suggested by the AI, not yet agreed by a person.
+
+look:
+
+  - id: reference
+    name: Reference
+    must:
+      - The look follows specs/design/inspiration/dark-task-app.webp for its layout, tone layering, soft corners, spacing and calm, and takes none of its features
+      - Where the reference uses several colours or more than 3 text sizes, the look rules here win
+    because: The owner chose this reference for how it looks, and the specs limit colour and sizes
+    status: proposed
+
+  - id: surfaces
+    name: Surfaces and tone
+    must:
+      - Depth comes only from 3 flat tones of grey (base, column and card), never from shadows, gradients or blur
+      - In dark appearance the base is "#1c1c1f", the lists column "#252528", cards and fields "#2a2a2e", hover "#323236" and hairlines "#36363b"
+      - In light appearance the base is "#fafafa", the lists column "#f1f1f3", cards and fields "#ffffff", hover "#f4f4f6" and hairlines "#e4e4e7"
+      - Every card and field has a 1-pixel hairline border in the hairline colour
+      - Text is "#f4f4f5" in dark and "#18181b" in light; muted text is "#a1a1aa" in dark and "#5f5f68" in light
+      - Every grey is neutral, with no tint of the accent
+    because: Tone layering is what makes the reference feel calm and modern, and stays flat as the look Rule requires
+    status: proposed
+
+  - id: colour
+    name: Colour
+    must:
+      - The accent is a soft blue, "#8ab4f8" in dark and "#2563eb" in light, and no other saturated colour is drawn
+      - The accent marks only focus rings, the text of the selected list, filter and List or Board choice, and the fill of a completed task's complete control
+      - Completed tasks have a muted title with a line through it
+      - Everything selected looks the same way, as a raised pill ("#333338" in dark, "#ffffff" in light) with accent text in the bold weight, never as a solid accent fill
+    because: One accent colour is allowed, so it goes only where the eye should land, and one way of showing selection is easier to read
+    status: proposed
+
+  - id: type-sizes
+    name: Type sizes
+    must:
+      - The current list's name is the heading, 24 pixels in the bold weight
+      - Task titles, cards, list names and the add field use the body size, 16 pixels in the regular weight
+      - The remaining count, filters, the List or Board switch, the Lists label, column headers, Move, Complete all and Clear completed use the small size, 12 pixels
+      - No other sizes are used; emphasis comes from weight and tone, never a fourth size
+    because: Three sizes give a clear heading, content and supporting text, which is the most the look Rule allows
+    status: proposed
+
+  - id: shape
+    name: Shape
+    must:
+      - Task cards, the add field, board columns and the Add a status area have 12-pixel corners
+      - Buttons, list entries, pills and board cards have 8-pixel corners
+      - The complete control is a 20-pixel circle with a 2-pixel muted ring, filled with the accent and a tick when the task is completed
+      - Icons are 16 pixels, drawn as rounded 2-pixel strokes in the colour of their text
+    because: The reference's soft corners make it friendly; one radius per size keeps it consistent
+    status: proposed
+
+  - id: spacing
+    name: Spacing and alignment
+    must:
+      - Task cards are at least 48 pixels tall, with 16 pixels of padding left and right and 8 pixels between cards
+      - List entries are 40 pixels tall with 12 pixels of padding
+      - The main area has 32 pixels of padding at the top and 40 at the sides, or 24 at the sides when narrower than 960 pixels
+      - On my task list the heading, the add field, the tasks and the bottom row share one column at most 720 pixels wide, centred in the main area
+      - The add field's plus icon, every complete control and the add field's text start at the same left edges, so the controls form one column and the titles another
+      - Everything sits on a 4-pixel grid
+    because: Generous, consistent spacing and strict alignment are what make the reference look calm rather than busy
+    status: proposed
+
+  - id: density
+    name: Density
+    must:
+      - Rare actions are words (Move, Clear completed, Add a list, Add a status); frequent ones are icons with a name for screen readers
+      - Controls that are not in use are quiet, in muted text with no fill, and only gain a fill on hover or focus
+    because: Words make rare actions clear without crowding frequent ones, and quiet controls keep the eye on the tasks
+    status: proposed
+
+screens:
+
+  - id: task-list
+    name: My task list
+    layout:
+      - My lists sit in a column 224 pixels wide on the left, or 176 when the window is narrower than 960 pixels, in the column tone, under a small muted Lists label, in my order, with Add a list pinned at its foot
+      - The main area starts with a header row holding the current list's name as the heading on the left, the remaining count just after it, and the List or Board switch on the right
+      - Below the header sits the add field, then the tasks, one card per task, in list order
+      - The add field has focus when the app opens
+      - The filters sit at the left of one row pinned to the bottom of the main area, with Complete all then Clear completed at its far right, 12 pixels apart
+      - The lists column, header row, add field and bottom row keep their place while the tasks scroll
+    controls:
+      - Each list entry shows a 16-pixel list icon then the list's name, and the current list shows as the selected pill
+      - Delete appears at the right of a list entry only while it is hovered or focused, the same icon as on a task card, and never while I have only one list
+      - While a list's name is being changed, its entry becomes a field the same height, with the whole name selected
+      - While a list's deletion is being confirmed, its entry becomes a card asking "Delete <name> and its tasks?" in the small size, wrapping if long, with Delete then Cancel below it, and Delete has focus
+      - The add field looks like a task card, with a muted plus icon where a task's complete control would be, and "Add a task" in muted text while empty
+      - The remaining count is small muted text, shown only on my task list, not on the board
+      - Complete all is a quiet word, shown only when the list has tasks, and reads Reopen all when every task is completed
+      - Each task card shows its complete control on the left, then its title, wrapping if long, and nothing else
+      - Move and Delete appear at the right of a task card only while it is hovered or focused, as quiet small controls
+      - A hovered task card takes the hover tone
+      - The filters and the List or Board switch are segmented pills, each a track in the column tone with the chosen one raised as the selected pill
+      - Clear completed is a quiet word, shown only when the list has a completed task
+    because: Adding and completing tasks happen many times a day in one list, so they get the centre; 1 to 5 lists, up to 20, fit an always-visible column; delete and move are rarer, so they stay out of sight
+    status: proposed
+
+  - id: board
+    name: Board
+    layout:
+      - The lists column, header row and add field stay as on my task list, except that below 960 pixels wide the lists column narrows to a 56-pixel strip showing each list's first letter in a 40-pixel square
+      - The board uses the full width of the main area rather than the 720-pixel column
+      - The board replaces the tasks, the remaining count and the bottom row
+      - One column per status, in my status order, sharing the width equally, with 12 pixels between columns
+      - Add a status sits at the right of the columns, 120 pixels wide
+    controls:
+      - Each column is a panel in the column tone with 8 pixels of padding, and its cards 8 pixels apart inside it
+      - Each column header shows only the status name, small, muted and in the bold weight
+      - Each card shows only its title, wrapping if long, on the card tone with 12 pixels of padding
+      - Add a status is a quiet word inside a 40-pixel area with a hairline border
+    because: Moving tasks through my statuses is frequent but comes after adding and completing; 3 to 5 statuses, up to 8, fit across the smallest window
+    status: proposed
+
+flows:
+
+  - id: add-a-task
+    name: Add a task
+    feature: tasks/adding_tasks.feature
+    screen: task-list
+    steps:
+      - Type the title in the add field and press Enter; the task appears last and the field is empty and keeps focus
+
+  - id: complete-a-task
+    name: Complete a task
+    feature: tasks/completing_tasks.feature
+    screen: task-list
+    steps:
+      - Click the task's complete control; the title is muted and struck through and the remaining count drops
+    keys:
+      - Press Space on the focused task
+
+  - id: reopen-a-task
+    name: Reopen a task
+    feature: tasks/completing_tasks.feature
+    screen: task-list
+    steps:
+      - Click the completed task's complete control; the title is shown normally and the remaining count rises
+    keys:
+      - Press Space on the focused task
+
+  - id: complete-every-task
+    name: Complete or reopen every task
+    feature: tasks/completing_tasks.feature
+    screen: task-list
+    steps:
+      - Click Complete all; every task is completed and it reads Reopen all, or every task is reopened if all were already completed
+
+  - id: change-a-title
+    name: Change a task's title
+    feature: tasks/changing_tasks.feature
+    screen: task-list
+    steps:
+      - Double-click the title; it becomes a field with the whole title selected
+      - Type the new title and press Enter; the new title shows in the same place
+    keys:
+      - Press F2 on the focused task
+      - Type the new title and press Enter
+
+  - id: cancel-a-change
+    name: Cancel a change
+    feature: tasks/changing_tasks.feature
+    screen: task-list
+    steps:
+      - Press Escape while changing a title; the old title shows again
+
+  - id: delete-a-task
+    name: Delete a task
+    feature: tasks/deleting_tasks.feature
+    screen: task-list
+    steps:
+      - Click Delete on the hovered task; the task is gone and the rest close up
+    keys:
+      - Press Delete on the focused task
+
+  - id: clear-completed
+    name: Clear completed
+    feature: tasks/deleting_tasks.feature
+    screen: task-list
+    steps:
+      - Click Clear completed; every completed task is gone and Clear completed hides
+
+  - id: filter-by
+    name: Filter by Active
+    feature: tasks/filtering_tasks.feature
+    screen: task-list
+    steps:
+      - Click Active; only active tasks show and Active is highlighted
+
+  - id: move-to-another-list
+    name: Move a task to another list
+    feature: tasks/tasks.capability.feature
+    screen: task-list
+    steps:
+      - Click Move on the hovered task; my other lists show in a menu beside it
+      - Click the list; the task leaves my task list
+
+  - id: reorder-a-task
+    name: Move a task to another position
+    feature: tasks/tasks.capability.feature
+    screen: task-list
+    steps:
+      - Drag the task to its new position; the other tasks make room
+    keys:
+      - Press the primary modifier+Up or the primary modifier+Down on the focused task to move it one place
+
+  - id: switch-to-the-board
+    name: Switch to the board
+    feature: tasks/tasks.capability.feature
+    screen: task-list
+    steps:
+      - Click Board; the board for the current list replaces the tasks
+    keys:
+      - Press the primary modifier+B
+
+  - id: change-a-status
+    name: Change a task's status
+    feature: tasks/tasks.capability.feature
+    screen: board
+    steps:
+      - Drag the card to another column; it takes its list-order place in that column
+    keys:
+      - Press the primary modifier+Left or the primary modifier+Right on the focused card to move it one column
+
+  - id: view-another-list
+    name: View another list
+    feature: tasks/lists.feature
+    screen: task-list
+    steps:
+      - Click the list in the lists column; its tasks replace mine and it is highlighted
+
+  - id: add-a-list
+    name: Add a list
+    feature: tasks/lists.feature
+    screen: task-list
+    steps:
+      - Click Add a list; a field appears at the foot of the lists column
+      - Type the name and press Enter; the list appears last in the column
+
+  - id: change-the-name-of-a-list
+    name: Change the name of a list
+    feature: tasks/changing_lists.feature
+    screen: task-list
+    steps:
+      - Double-click the list in the lists column; it becomes the current list and its name becomes a field with the whole name selected
+      - Type the new name and press Enter; the new name shows in the same place
+    keys:
+      - Press F2 on the focused list
+      - Type the new name and press Enter
+
+  - id: cancel-a-change-to-a-list-name
+    name: Cancel a change to a list's name
+    feature: tasks/changing_lists.feature
+    screen: task-list
+    steps:
+      - Press Escape while changing a list's name; the old name shows again
+
+  - id: delete-a-list
+    name: Delete a list
+    feature: tasks/deleting_lists.feature
+    screen: task-list
+    steps:
+      - Click Delete on the hovered list; the entry asks "Delete <name> and its tasks?"
+      - Click Delete in the question; the list is gone, the others close up, and if it was the current list my first list is shown
+    keys:
+      - Press Delete on the focused list
+      - Press Enter
+
+  - id: cancel-deleting-a-list
+    name: Cancel deleting a list
+    feature: tasks/deleting_lists.feature
+    screen: task-list
+    steps:
+      - Click Cancel in the question, or press Escape; the list entry shows again, unchanged
+
+  - id: add-a-status
+    name: Add a status
+    feature: tasks/statuses.feature
+    screen: board
+    steps:
+      - Click Add a status; a field appears in its place
+      - Type the name and press Enter; an empty column appears just before Done
+
+  - id: move-a-status
+    name: Move a status
+    feature: tasks/statuses.feature
+    screen: board
+    steps:
+      - Drag the column header to its new place; the column and its cards move with it
+    keys:
+      - Press the primary modifier+Left or the primary modifier+Right on the focused column header to move it one place
+
+rejected:
+
+  - option: Board first, with lists in a menu
+    reason: Puts moving tasks through my statuses above adding and completing tasks, and needs a switch to see the remaining count and filters
+
+  - option: One column with lists across the top
+    reason: 20 lists wrap onto several rows and push the tasks down
+
+  - option: Lists hidden behind a single menu
+    reason: Usually 1 to 5 lists, so an always-visible column costs little and saves a click
+
+  - option: Board columns with a 120-pixel minimum that wrap onto a second row
+    reason: Breaks the one-row picture of my workflow, and a narrow lists strip frees enough width
+
+  - option: A searchable list picker
+    reason: Up to 20 lists don't need it, and search is behaviour no scenario asks for
+
+  - option: Dense 32-pixel rows with square controls and a solid accent fill for selection
+    reason: Looked cramped and dated; the owner wants the reference's calm, carded look
+
+  - option: The reference's due dates, stars, reminders, repeats, sub-steps, progress bars, per-list counts and search
+    reason: Behaviour no scenario asks for; the owner wants the reference's look, not its features
+
+  - option: The reference's several accent colours (red, orange, blue, green)
+    reason: The look Rule allows one accent colour
+
+  - option: Complete all as a chevron icon at the left of the add field
+    reason: Nobody can tell what it does, and it is not a frequent action, so it should be a word
+
+  - option: The remaining count in the bottom row alongside Complete all and Clear completed
+    reason: Doesn't fit on one row in a 640-pixel window
+
+  - option: Change a list's name by double-clicking the heading, with Delete list beside the heading
+    reason: Splits list actions between the column and the heading, and needs viewing the list first, which makes both actions 3 steps
+
+  - option: A more menu on each list entry holding Change name and Delete list
+    reason: Every list action becomes 3 steps, and no other thing in the app uses a menu like it
+
+  - option: Asking to confirm deleting a list in a separate window over the app
+    reason: Takes the eye away from the list being deleted; asking in place keeps the choice next to the list

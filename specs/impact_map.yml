@@ -1,0 +1,52 @@
+# Impact map: why the todo app is being built. See research/IMPACT_MAPPING.md.
+# Read it as: to reach the goal, the actor must make the impact, which we
+# support by building the deliverables. Deliverables name capability folders.
+#
+# assumption: true = we believe this impact moves the goal but haven't shown it.
+# The todo app exists to show the framework working, so these values are
+# illustrative, not real targets.
+
+goal:
+  statement: The app is ready to use the instant it opens, on any computer, with no internet connection.
+  scale: Time from launching the app to being able to add a task, on the weakest supported computer
+  meter: Timed launches of each release build on a reference low-spec computer with networking switched off
+  current: unknown
+  target: under 1 second
+
+actors:
+
+  - actor: someone with an unreliable connection and an old, low-powered computer
+    impacts:
+
+      - impact: keeps organising their tasks in the app when the connection drops, instead of giving up on it
+        deliverables: [offline]
+        shown_by: My tasks are always available, whatever the network
+
+      - impact: carries on using the app on an old computer, instead of giving up because it is slow
+        deliverables: [compatibility]
+        shown_by: The app works on the weakest computers I might own
+
+      - impact: starts using the app straight away, whichever operating system their computer runs
+        deliverables: [ux, compatibility]
+        shown_by: The app is a simple, modern desktop app that is the same on Windows, macOS and Linux
+        assumption: true
+
+      - impact: works each task from idea to done in the app, instead of tracking it somewhere else
+        deliverables: [tasks]
+        shown_by: I can take a task from idea to done
+
+  - actor: the person maintaining the app
+    impacts:
+
+      - impact: changes and regenerates the app quickly, so fixes reach users before they give up
+        deliverables: [simplicity]
+        shown_by: The app stays small and simple
+        assumption: true
+
+non_goals:
+  - Accounts and sign-in
+  - Networking features, such as syncing between computers or usage stats, for now
+  - A mobile or web app
+  - Tutorials or guided onboarding
+  - Sharing lists with other people
+  - Reminders and notifications
