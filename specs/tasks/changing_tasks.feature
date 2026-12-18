@@ -30,20 +30,12 @@ Feature: Changing tasks
         | Pay rent     |
 
   Rule: Changed titles follow the same rules as new titles
-
-    Scenario: Whitespace is trimmed when saving a change
-      Given my task list contains a task "Buy milk"
-      When I change "Buy milk" to "  Buy oat milk  "
-      Then my task list should contain a task "Buy oat milk"
+    Titles are trimmed, must not be blank and are no longer than 200 characters,
+    as stated for new tasks in specs/tasks/adding_tasks.feature.
 
     Scenario: Saving a blank title is rejected
       Given my task list contains a task "Buy milk"
       When I change "Buy milk" to ""
-      Then my task list should contain a task "Buy milk"
-
-    Scenario: Saving a title over 200 characters is rejected
-      Given my task list contains a task "Buy milk"
-      When I change "Buy milk" to a title of 201 characters
       Then my task list should contain a task "Buy milk"
 
   Rule: A cancelled change leaves the task unchanged

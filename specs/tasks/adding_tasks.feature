@@ -47,6 +47,7 @@ Feature: Adding tasks
       Then my task list should contain 2 tasks titled "Buy milk"
 
   Rule: Titles have a maximum length of 200 characters
+    Characters are counted one per letter, number or symbol.
 
     Scenario Outline: Title length limits
       Given my task list is empty

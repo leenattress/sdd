@@ -5,6 +5,11 @@ Feature: Simple, modern user experience
   So that I spend my time on my tasks, not on the app
 
   Rule: I can start using the app straight away
+    On first use the app opens with one empty list, "My list", showing
+    "0 items left", the statuses Inbox, In progress and Done, and a task can be
+    added without any setup. The owning scenarios are in
+    specs/tasks/tasks.capability.feature, specs/tasks/statuses.feature and
+    specs/offline/persisting_tasks.feature.
 
     Scenario: First use
       Given I have just installed the app
@@ -13,13 +18,13 @@ Feature: Simple, modern user experience
 
   Rule: Frequent actions take no more than 2 interactions, and every other action no more than 3
     An interaction is one click, one key press or keyboard shortcut, or one screen-reader
-    command. Typing text and confirming it with Enter counts as one interaction.
+    command. Double-clicking counts as one interaction. Typing text and confirming it
+    with Enter counts as one interaction.
     Frequent actions are adding, completing and reopening a task, changing a task's title,
     filtering and switching to the board. Counting starts from the screen the action belongs
     to, with the task already in reach. Moving between tasks doesn't count.
 
     Scenario Outline: Interactions per action
-      Given I am where I <action>
       When I <action>
       Then it should have taken no more than <limit> interactions
 
@@ -27,7 +32,9 @@ Feature: Simple, modern user experience
         | action                          | limit |
         | add a task                      | 2     |
         | complete a task                 | 2     |
+        | complete every task             | 3     |
         | reopen a task                   | 2     |
+        | reopen every task               | 3     |
         | change a task's title           | 2     |
         | filter by "Active"              | 2     |
         | switch to the board             | 2     |
@@ -47,7 +54,7 @@ Feature: Simple, modern user experience
     - one typeface: the platform's own system sans-serif
     - one accent colour, with neutral greys for everything else
     - flat surfaces with no bevels, gradients or textures
-    - spacing and sizes in multiples of 4 pixels at 100% scaling
+    - spacing and sizes in multiples of 4 pixels at 100% scaling, except 1-pixel hairlines
     - text contrast of at least 4.5:1 against its background, in both light and dark appearance
     - no more than 3 font sizes on a screen
 
@@ -80,9 +87,10 @@ Feature: Simple, modern user experience
 
   Rule: The app looks and behaves the same on every platform
     The same window, opened at the same size, appearance and scaling, shows the same
-    layout, wording, colours and icons on every platform. The only differences allowed
-    are the window frame drawn by the operating system, the system sans-serif typeface,
-    and the primary modifier key: Ctrl on Windows and Linux, Cmd on macOS.
+    layout, wording, colours and icons on every platform. Text may take more or less
+    room in a different system typeface, without moving the layout. The only differences
+    allowed are the window frame drawn by the operating system, the system sans-serif
+    typeface, and the primary modifier key: Ctrl on Windows and Linux, Cmd on macOS.
 
     Scenario: Same screen on every platform
       Given my task list contains the same tasks on Windows, macOS and Linux

@@ -10,7 +10,8 @@ Feature: Broad system compatibility
     - macOS 10.15, or macOS 11 on ARM
     - Ubuntu 20.04 or equivalent Linux, with an X11 or Wayland desktop
     Supported processors are x86 and ARM, both 32-bit and 64-bit, wherever the platform
-    version runs on them.
+    version runs on them. Available means I can complete each action the product file
+    enumerates for organising my tasks for the day.
 
     Scenario Outline: Use the app on each platform
       Given the app is installed on <platform>
@@ -31,9 +32,10 @@ Feature: Broad system compatibility
 
   Rule: The app is responsive on the minimum supported device
     The minimum supported device is any supported platform at its oldest version, with
-    the slowest processor that version supports, 2 GB of memory and a 1366 × 768 display
-    at 100% scaling. The app's memory is everything it starts, including any helper
-    processes the operating system runs for it.
+    a processor at that version's documented minimum speed, 2 GB of memory and a
+    1366 × 768 display at 100% scaling, measured from a cold start with networking
+    switched off. The app's memory is every process belonging to the app, including
+    helpers it starts; the operating system's own persistent services are not counted.
 
     Scenario: Start up
       Given I am using the minimum supported device
@@ -54,20 +56,23 @@ Feature: Broad system compatibility
 
   Rule: Every action is available with any single input method
     Typing text always needs a keyboard, which every supported computer has. With only a
-    pointer, every action except typing text is done with the pointer.
+    pointer, every action except typing text is done with the pointer. Available means
+    I can complete each action the product file enumerates for organising my tasks for
+    the day, within that exception.
 
     Scenario Outline: Use the app with one input method
       Given I can only use <input>
       When I organise my tasks for the day
-      Then every action should have been available
+      Then <available> should have been available
 
       Examples:
-        | input           |
-        | a keyboard      |
-        | a pointer       |
-        | a screen reader |
+        | input           | available                       |
+        | a keyboard      | every action                    |
+        | a pointer       | every action except typing text |
+        | a screen reader | every action                    |
 
   Rule: The layout fits any window size from the minimum window size upwards
+    The minimum window size is 640 × 480 pixels.
 
     Scenario Outline: Window sizes
       Given the app window is <width> × <height> pixels
@@ -81,6 +86,7 @@ Feature: Broad system compatibility
         | 3840  | 2160   |
 
   Rule: The app is drawn at any display scaling with no blurring
+    Any scaling the operating system offers for the display, including 100%, 150% and 200%.
 
     Scenario Outline: Display scaling
       Given my display scaling is <scaling>%
@@ -95,6 +101,8 @@ Feature: Broad system compatibility
         | 200     |
 
   Rule: The app works with optional system features turned off
+    Available means I can complete each action the product file enumerates for
+    organising my tasks for the day.
 
     Scenario Outline: Optional features unavailable
       Given <feature> is turned off on my computer

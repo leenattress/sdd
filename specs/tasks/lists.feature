@@ -18,7 +18,8 @@ Feature: Lists
         | Work     |
 
     Scenario: A new list is empty
-      Given I have added a list "Work"
+      Given my lists are My list and Work
+      And my "Work" list is empty
       When I view my "Work" list
       Then my task list should be empty
 

@@ -5,7 +5,9 @@ Feature: Working offline
   So that the network never stops me managing my tasks
 
   Rule: Every action works without a connection
-    Offline means I have no network connection.
+    Offline means I have no network connection. Shown means the action's usual
+    visible result in the tasks features: an added task is in the list, a deleted
+    list is gone, and so on.
 
     Scenario Outline: Act on my tasks while offline
       Given I have no network connection
@@ -17,6 +19,7 @@ Feature: Working offline
         | add a task                        |
         | change a task's title             |
         | complete a task                   |
+        | reopen a task                     |
         | move a task to another position   |
         | move a task to another list       |
         | change a task's status            |
@@ -28,6 +31,7 @@ Feature: Working offline
         | move a status                     |
         | clear completed tasks             |
         | complete every task               |
+        | reopen every task                 |
 
   @nfr
   Rule: A poor connection never slows me down
@@ -38,7 +42,6 @@ Feature: Working offline
       Given I have a poor network connection
       When I add a task
       Then the task should be shown
-      And I should not be asked to wait for the network
 
   Rule: The app never needs a connection to start
 

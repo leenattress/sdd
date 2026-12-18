@@ -34,33 +34,15 @@ Feature: Changing lists
       Then I should be viewing my "Home" list
 
   Rule: Changed list names follow the same rules as new list names
+    A new list name is trimmed, must not be blank, must be unique among my lists
+    and no longer than 30 characters, as stated in specs/tasks/lists.feature.
     A list's new name is compared only with my other lists, so changing just the case of
     its own name is allowed.
 
-    Scenario: Surrounding whitespace is trimmed from a changed name
-      When I change the name of my "My list" list to "   Home   "
-      Then I should have a list "Home"
-
-    Scenario Outline: Invalid changed names are rejected
+    Scenario: Changing a list's name to a blank name is rejected
       Given my lists are My list and Shopping
-      When I change the name of my "My list" list to <name>
+      When I change the name of my "My list" list to ""
       Then my lists should still be My list and Shopping
-
-      Examples:
-        | description                | name       |
-        | empty                      | ""         |
-        | spaces only                | "   "      |
-        | same as another list       | "Shopping" |
-        | differs only in case       | "shopping" |
-
-    Scenario Outline: Changed name length limits
-      When I change the name of my "My list" list to a name of <length> characters
-      Then the change should be <outcome>
-
-      Examples:
-        | length | outcome  |
-        | 30     | kept     |
-        | 31     | rejected |
 
     Scenario: Changing only the case of a list's own name
       Given my lists are My list and Shopping

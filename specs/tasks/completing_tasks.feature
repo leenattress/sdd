@@ -14,6 +14,7 @@ Feature: Completing tasks
       Given my task list contains a completed task "Buy milk"
       When I reopen "Buy milk"
       Then "Buy milk" should be active
+      And "Buy milk" should have the status "Inbox"
 
     Scenario: Completing a task does not affect other tasks
       Given my task list contains:
@@ -50,6 +51,11 @@ Feature: Completing tasks
       And I am filtering by "Completed"
       When I complete every task
       Then every task should be completed
+
+    Scenario: Complete all is unavailable when there are no tasks
+      Given my task list is empty
+      When I view my task list
+      Then I should not be able to complete every task
 
   Rule: The list shows how many active tasks remain
 

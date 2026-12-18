@@ -6,7 +6,8 @@ Feature: Todo app
 
   Rule: My tasks are always available, whatever the network
     Organising my tasks for the day means adding, changing, completing, reopening, moving
-    and deleting tasks, and changing their status.
+    and deleting tasks, lists and statuses, completing or reopening every task, clearing
+    completed tasks, filtering tasks, and switching lists and views.
 
     Scenario: Organise my day with no connection
       Given I have no network connection

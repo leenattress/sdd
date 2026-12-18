@@ -4,25 +4,31 @@ Feature: Persisting tasks
   So that I don't lose my work
 
   Rule: Every update is saved without an explicit save action
+    Every update saves my tasks, lists and statuses, including added, moved and
+    renamed ones. The selected filter and the list I was viewing are also kept
+    when the app is restarted. The app opens on my task list, not the board.
 
     Scenario Outline: Updates survive restarting the app
       Given my task list contains an active task "Buy milk"
-      And I have <update>
-      When I restart the app
+      When I <action>
+      And I restart the app
       Then <outcome>
 
       Examples:
-        | update                                          | outcome                                        |
-        | added a task "Walk the dog"                     | my task list should contain "Walk the dog"     |
-        | completed "Buy milk"                            | "Buy milk" should be completed                 |
-        | changed "Buy milk" to "Buy bread"               | my task list should contain a task "Buy bread" |
-        | deleted "Buy milk"                              | my task list should be empty                   |
-        | changed the name of my "My list" list to "Home" | I should have a list "Home"                    |
+        | action                                              | outcome                                        |
+        | add a task "Walk the dog"                           | my task list should contain "Walk the dog"     |
+        | complete "Buy milk"                                 | "Buy milk" should be completed                 |
+        | change "Buy milk" to "Buy bread"                    | my task list should contain a task "Buy bread" |
+        | delete "Buy milk"                                   | my task list should be empty                   |
+        | change the status of "Buy milk" to "In progress"    | "Buy milk" should have the status "In progress" |
+        | add a status "Waiting"                              | I should have a status "Waiting"               |
+        | change the name of my "My list" list to "Home"      | I should have a list "Home"                    |
 
     Scenario: A deleted list stays deleted after restarting the app
       Given my lists are My list and Shopping
-      And I have deleted my "Shopping" list
-      When I restart the app
+      When I start deleting my "Shopping" list
+      And I confirm the deletion
+      And I restart the app
       Then I should not have a list "Shopping"
 
   Rule: An empty list is shown when nothing has been saved

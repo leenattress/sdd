@@ -26,7 +26,6 @@ terms:
     definition: What a list or status is called.
     avoid:
       - { word: title, reason: 'What a task says, not what a list or status is called.' }
-    status: proposed
 
   - term: task
     context: tasks
@@ -48,6 +47,11 @@ terms:
     context: tasks
     kind: value object
     definition: What a task says.
+
+  - term: position
+    context: tasks
+    kind: value object
+    definition: Where a task sits in its list's order, counting from the top starting at 1. A title and a position together name one task, even when titles duplicate.
 
   - term: status
     context: tasks
@@ -72,19 +76,19 @@ terms:
   - term: board
     context: tasks
     kind: read model
-    definition: One list shown as a column per status, with a card per task.
+    definition: One list at a time, with its tasks grouped by their status.
     avoid:
       - { word: kanban, reason: 'The style of the board, not the thing.' }
 
   - term: column
     context: tasks
     kind: value object
-    definition: How one status is shown on the board. Not the status itself.
+    definition: One status's place on the board. Not the status itself.
 
   - term: card
     context: tasks
     kind: value object
-    definition: How one task is shown on the board, in the column for its status.
+    definition: One task in its status's place on the board.
 
   - term: active
     context: tasks
@@ -99,7 +103,7 @@ terms:
   - term: remaining count
     context: tasks
     kind: read model
-    definition: How many active tasks my list has, shown as "N item(s) left".
+    definition: How many active tasks my list has.
 
   - term: add
     context: tasks
@@ -115,7 +119,6 @@ terms:
     avoid:
       - { word: edit, reason: Synonym of change. }
       - { word: rename, reason: Synonym of change. }
-    status: proposed
 
   - term: complete
     context: tasks
@@ -141,9 +144,18 @@ terms:
     context: tasks
     kind: command
     definition: Get rid of a task, or a list and every task in it, for good.
-    status: proposed
     avoid:
       - { word: remove, reason: Synonym of delete. }
+
+  - term: cancel
+    context: tasks
+    kind: command
+    definition: Stop a change or a deletion I started, leaving things as they were.
+
+  - term: confirm
+    context: tasks
+    kind: command
+    definition: Give the second, deliberate go-ahead a deletion asks for, after I start deleting.
 
   - term: clear completed
     context: tasks

@@ -20,7 +20,6 @@ look:
       - The look follows specs/design/inspiration/dark-task-app.webp for its layout, tone layering, soft corners, spacing and calm, and takes none of its features
       - Where the reference uses several colours or more than 3 text sizes, the look rules here win
     because: The owner chose this reference for how it looks, and the specs limit colour and sizes
-    status: proposed
 
   - id: surfaces
     name: Surfaces and tone
@@ -32,7 +31,6 @@ look:
       - Text is "#f4f4f5" in dark and "#18181b" in light; muted text is "#a1a1aa" in dark and "#5f5f68" in light
       - Every grey is neutral, with no tint of the accent
     because: Tone layering is what makes the reference feel calm and modern, and stays flat as the look Rule requires
-    status: proposed
 
   - id: colour
     name: Colour
@@ -42,7 +40,6 @@ look:
       - Completed tasks have a muted title with a line through it
       - Everything selected looks the same way, as a raised pill ("#333338" in dark, "#ffffff" in light) with accent text in the bold weight, never as a solid accent fill
     because: One accent colour is allowed, so it goes only where the eye should land, and one way of showing selection is easier to read
-    status: proposed
 
   - id: type-sizes
     name: Type sizes
@@ -52,7 +49,6 @@ look:
       - The remaining count, filters, the List or Board switch, the Lists label, column headers, Move, Complete all and Clear completed use the small size, 12 pixels
       - No other sizes are used; emphasis comes from weight and tone, never a fourth size
     because: Three sizes give a clear heading, content and supporting text, which is the most the look Rule allows
-    status: proposed
 
   - id: shape
     name: Shape
@@ -62,7 +58,6 @@ look:
       - The complete control is a 20-pixel circle with a 2-pixel muted ring, filled with the accent and a tick when the task is completed
       - Icons are 16 pixels, drawn as rounded 2-pixel strokes in the colour of their text
     because: The reference's soft corners make it friendly; one radius per size keeps it consistent
-    status: proposed
 
   - id: spacing
     name: Spacing and alignment
@@ -74,7 +69,6 @@ look:
       - The add field's plus icon, every complete control and the add field's text start at the same left edges, so the controls form one column and the titles another
       - Everything sits on a 4-pixel grid
     because: Generous, consistent spacing and strict alignment are what make the reference look calm rather than busy
-    status: proposed
 
   - id: density
     name: Density
@@ -82,7 +76,6 @@ look:
       - Rare actions are words (Move, Clear completed, Add a list, Add a status); frequent ones are icons with a name for screen readers
       - Controls that are not in use are quiet, in muted text with no fill, and only gain a fill on hover or focus
     because: Words make rare actions clear without crowding frequent ones, and quiet controls keep the eye on the tasks
-    status: proposed
 
 screens:
 
@@ -109,7 +102,6 @@ screens:
       - The filters and the List or Board switch are segmented pills, each a track in the column tone with the chosen one raised as the selected pill
       - Clear completed is a quiet word, shown only when the list has a completed task
     because: Adding and completing tasks happen many times a day in one list, so they get the centre; 1 to 5 lists, up to 20, fit an always-visible column; delete and move are rarer, so they stay out of sight
-    status: proposed
 
   - id: board
     name: Board
@@ -124,8 +116,7 @@ screens:
       - Each column header shows only the status name, small, muted and in the bold weight
       - Each card shows only its title, wrapping if long, on the card tone with 12 pixels of padding
       - Add a status is a quiet word inside a 40-pixel area with a hairline border
-    because: Moving tasks through my statuses is frequent but comes after adding and completing; 3 to 5 statuses, up to 8, fit across the smallest window
-    status: proposed
+    because: Moving tasks through my statuses is frequent but comes after adding and completing; 3 to 5 statuses fit across the smallest window, and further statuses narrow every column
 
 flows:
 
@@ -204,18 +195,21 @@ flows:
 
   - id: move-to-another-list
     name: Move a task to another list
-    feature: tasks/tasks.capability.feature
+    feature: tasks/moving_tasks.feature
     screen: task-list
     steps:
       - Click Move on the hovered task; my other lists show in a menu beside it
       - Click the list; the task leaves my task list
+    keys:
+      - Press Space on the focused task's Move control; my other lists show in a menu beside it
+      - Choose a list with the arrow keys and press Enter; the task leaves my task list
 
   - id: reorder-a-task
     name: Move a task to another position
-    feature: tasks/tasks.capability.feature
+    feature: tasks/moving_tasks.feature
     screen: task-list
     steps:
-      - Drag the task to its new position; the other tasks make room
+      - Move the task to its new position; the other tasks make room
     keys:
       - Press the primary modifier+Up or the primary modifier+Down on the focused task to move it one place
 
@@ -233,7 +227,7 @@ flows:
     feature: tasks/tasks.capability.feature
     screen: board
     steps:
-      - Drag the card to another column; it takes its list-order place in that column
+      - Move the card to another column; it takes its list-order place in that column
     keys:
       - Press the primary modifier+Left or the primary modifier+Right on the focused card to move it one column
 
@@ -257,7 +251,7 @@ flows:
     feature: tasks/changing_lists.feature
     screen: task-list
     steps:
-      - Double-click the list in the lists column; it becomes the current list and its name becomes a field with the whole name selected
+      - Double-click the list in the lists column; its name becomes a field with the whole name selected
       - Type the new name and press Enter; the new name shows in the same place
     keys:
       - Press F2 on the focused list
@@ -301,7 +295,7 @@ flows:
     feature: tasks/statuses.feature
     screen: board
     steps:
-      - Drag the column header to its new place; the column and its cards move with it
+      - Move the column header to its new place; the column and its cards move with it
     keys:
       - Press the primary modifier+Left or the primary modifier+Right on the focused column header to move it one place
 
